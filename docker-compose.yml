@@ -1,0 +1,39 @@
+name: simplifymoney_ai_assignment
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: simplifymoney-ai-api
+    ports:
+      - "8017:8000"
+    environment:
+      DATABASE_URL: sqlite:////data/digital_gold.db
+      GOLD_PRICE_PER_GRAM_INR: ${GOLD_PRICE_PER_GRAM_INR:-6500.00}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GROQ_MODEL: ${GROQ_MODEL:-llama-3.1-8b-instant}
+      SIP_ADMIN_KEY: ${SIP_ADMIN_KEY:-}
+    volumes:
+      - simplifymoney_ai_data:/data
+    networks:
+      - simplifymoney_ai_network
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health', timeout=3)"
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+    restart: unless-stopped
+
+volumes:
+  simplifymoney_ai_data:
+    name: simplifymoney_ai_data
+
+networks:
+  simplifymoney_ai_network:
+    name: simplifymoney_ai_network
