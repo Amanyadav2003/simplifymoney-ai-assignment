@@ -1,5 +1,6 @@
 import json
 import logging
+import hashlib
 from datetime import date
 from decimal import Decimal
 
@@ -84,6 +85,36 @@ def test_purchase_create_confirm_and_safe_responses(api):
     assert "confirmation_token_hash" not in details.json()
     with factory() as session:
         assert session.scalar(select(func.count(LedgerEntry.id))) == 1
+
+
+def test_purchase_created_response_schema_and_database_token_handling(api):
+    client, app, factory, user_id, _ = api
+
+    openapi = app.openapi()
+    response_schema = openapi["components"]["schemas"]["PurchaseCreatedResponse"]
+    assert "confirmation_token" in response_schema["properties"]
+    assert "confirmation_token_hash" not in response_schema["properties"]
+
+    created = client.post(
+        "/purchases/create",
+        json={"user_id": user_id, "amount_inr": "500.00"},
+        headers={"Idempotency-Key": "raw-token-regression"},
+    )
+
+    assert created.status_code == 201
+    purchase_data = created.json()
+    raw_token = purchase_data["confirmation_token"]
+    assert raw_token
+    assert "confirmation_token_hash" not in purchase_data
+
+    with factory() as session:
+        purchase = session.scalar(
+            select(Purchase).where(Purchase.id == purchase_data["id"])
+        )
+        assert purchase.confirmation_token_hash == hashlib.sha256(
+            raw_token.encode("utf-8")
+        ).hexdigest()
+        assert purchase.confirmation_token_hash != raw_token
 
 
 def test_purchase_logs_are_json_with_request_context_but_no_token(api, caplog):

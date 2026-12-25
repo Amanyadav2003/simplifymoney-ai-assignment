@@ -107,7 +107,7 @@ class PurchaseResponse(BaseModel):
 
 
 class PurchaseCreatedResponse(PurchaseResponse):
-    confirmation_token: str | None
+    confirmation_token: str | None = Field(default=None, min_length=1)
 
 
 class SIPResponse(BaseModel):
