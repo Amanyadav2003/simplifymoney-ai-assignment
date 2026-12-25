@@ -316,3 +316,10 @@ python -m pytest tests/test_gold_price.py
 - Production use would require real authentication and authorization, audited
   custody and ledger systems, live-quote controls, regulatory review, secrets
   management, monitoring, and reconciliations.
+
+## Assignment Evidence
+
+- [Task 0 Feedback Report](docs/TASK_0_FEEDBACK.md)
+- [Kuber.AI Teardown](docs/KUBER_AI_TEARDOWN.md)
+- [Decision Log](docs/DECISION_LOG.md)
+- [AI Disclosure](docs/AI_DISCLOSURE.md)
